@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Kesk Settings
+Comment=Configure KeskOS and KDE Plasma settings
+Exec=systemsettings
+Icon=preferences-system
+Terminal=false
+StartupNotify=true
+Categories=Settings;System;KDE;
