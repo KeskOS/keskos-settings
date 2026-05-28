@@ -59,30 +59,17 @@ QVariantList VersionKcm::infoEntries() const
 
 void VersionKcm::refresh()
 {
+    m_branding = readBranding();
     const QMap<QString, QString> osRelease = readKeyValueFile(QStringLiteral("/etc/os-release"));
-    const QMap<QString, QString> keskRelease = readKeyValueFile(QStringLiteral("/etc/kesk-release"));
-    const QMap<QString, QString> keskVersion = readKeyValueFile(QStringLiteral("/usr/share/kesk/version"));
-    const QString rawVersionLine = firstLineOf(QStringLiteral("/usr/share/kesk/version"));
-
-    const QString versionName =
-        osRelease.value(QStringLiteral("PRETTY_NAME"),
-        keskRelease.value(QStringLiteral("PRETTY_NAME"),
-        keskRelease.value(QStringLiteral("NAME"),
-        keskVersion.value(QStringLiteral("PRETTY_NAME"),
-        rawVersionLine.isEmpty() ? QStringLiteral("unknown") : rawVersionLine))));
-
-    const QString buildLayer =
-        osRelease.value(QStringLiteral("BUILD_ID"),
-        keskRelease.value(QStringLiteral("BUILD_ID"),
-        keskRelease.value(QStringLiteral("LAYER"),
-        keskVersion.value(QStringLiteral("BUILD_ID"),
-        keskVersion.value(QStringLiteral("VERSION"), QStringLiteral("unknown"))))));
-
-    const QString updateChannel = osRelease.value(QStringLiteral("BUILD_ID"), QStringLiteral("unavailable"));
+    const QString versionName = m_branding.brandLine;
+    const QString buildLayer = m_branding.layerName.isEmpty() ? (m_branding.layer.isEmpty() ? QStringLiteral("unavailable") : m_branding.layer) : m_branding.layerName;
+    const QString updateChannel = m_branding.channel;
+    const QString buildId = m_branding.buildId;
+    const QString accentColor = m_branding.accentColor;
     const QString isoBuildDate =
         osRelease.value(QStringLiteral("BUILD_DATE"),
         osRelease.value(QStringLiteral("IMAGE_BUILD_DATE"),
-        keskRelease.value(QStringLiteral("BUILD_DATE"), QStringLiteral("unavailable"))));
+        QStringLiteral("unavailable")));
 
     QString gitCommit = QStringLiteral("unavailable");
     const QStringList sourceRoots = {
@@ -161,11 +148,13 @@ void VersionKcm::refresh()
         });
     };
 
-    addEntry(QStringLiteral("KeskOS version"), versionName);
-    addEntry(QStringLiteral("Layer/build version"), buildLayer);
+    addEntry(QStringLiteral("OS"), versionName);
+    addEntry(QStringLiteral("Layer"), buildLayer);
+    addEntry(QStringLiteral("Channel"), updateChannel);
+    addEntry(QStringLiteral("Build"), buildId);
+    addEntry(QStringLiteral("Accent"), accentColor);
     addEntry(QStringLiteral("ISO build date"), isoBuildDate);
     addEntry(QStringLiteral("Git commit/build ID"), gitCommit);
-    addEntry(QStringLiteral("Update channel"), updateChannel);
     addEntry(QStringLiteral("Base system"), osRelease.value(QStringLiteral("NAME"), QStringLiteral("Arch Linux")));
     addEntry(QStringLiteral("Kernel version"), kernel);
     addEntry(QStringLiteral("KDE Plasma version"), plasmaVersion);
@@ -183,17 +172,17 @@ void VersionKcm::refresh()
 
 void VersionKcm::openWebsite()
 {
-    openExternalUrl(QStringLiteral("https://keskos.org"), QStringLiteral("Could not open browser. Visit https://keskos.org manually."));
+    openExternalUrl(m_branding.homeUrl, QStringLiteral("Could not open browser. Visit the KeskOS website manually."));
 }
 
 void VersionKcm::openDocs()
 {
-    openExternalUrl(QStringLiteral("https://docs.keskos.org"), QStringLiteral("Could not open browser. Visit https://docs.keskos.org manually."));
+    openExternalUrl(m_branding.documentationUrl, QStringLiteral("Could not open browser. Visit the KeskOS docs manually."));
 }
 
 void VersionKcm::openGitHub()
 {
-    openExternalUrl(QStringLiteral("https://github.com/memegeko/keskos"), QStringLiteral("Could not open browser. Visit https://github.com/memegeko/keskos manually."));
+    openExternalUrl(m_branding.bugReportUrl, QStringLiteral("Could not open browser. Visit the KeskOS support link manually."));
 }
 
 #include "versionkcm.moc"

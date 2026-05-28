@@ -24,4 +24,5 @@ Q_SIGNALS:
 
 private:
     QVariantList m_infoEntries;
+    BrandingInfo m_branding;
 };

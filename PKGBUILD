@@ -1,6 +1,6 @@
 pkgname=keskos-settings
 pkgver=0.1.0
-pkgrel=1
+pkgrel=2
 pkgdesc="KeskOS System Settings modules, launchers, and privileged settings helper"
 arch=(x86_64)
 url="https://github.com/memegeko/keskos"
@@ -8,6 +8,7 @@ license=(GPL-3.0-or-later)
 depends=(
   kcmutils
   kde-cli-tools
+  keskos-release
   kirigami
   python
   systemsettings

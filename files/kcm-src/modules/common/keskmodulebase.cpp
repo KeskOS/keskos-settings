@@ -1,6 +1,8 @@
 #include "keskmodulebase.h"
 
 #include <QFile>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QProcess>
 #include <QSettings>
 #include <QStandardPaths>
@@ -125,6 +127,106 @@ QMap<QString, QString> KeskModuleBase::readKeyValueFile(const QString &path)
     }
 
     return values;
+}
+
+KeskModuleBase::BrandingInfo KeskModuleBase::readBranding()
+{
+    BrandingInfo info;
+
+    const auto applyMap = [&info](const QMap<QString, QString> &values) {
+        const auto first = [&values](const QStringList &keys) -> QString {
+            for (const QString &key : keys) {
+                const QString value = values.value(key).trimmed();
+                if (!value.isEmpty()) {
+                    return value;
+                }
+            }
+            return {};
+        };
+
+        const QString name = first({QStringLiteral("name"), QStringLiteral("NAME")});
+        const QString prettyName = first({QStringLiteral("pretty_name"), QStringLiteral("PRETTY_NAME")});
+        const QString layer = first({QStringLiteral("layer"), QStringLiteral("LAYER"), QStringLiteral("VERSION_ID")});
+        const QString layerName = first({QStringLiteral("layer_name"), QStringLiteral("LAYER_NAME"), QStringLiteral("VERSION")});
+        const QString brandLine = first({QStringLiteral("brand_line"), QStringLiteral("BRAND_LINE")});
+        const QString channel = first({QStringLiteral("channel"), QStringLiteral("CHANNEL")});
+        const QString buildId = first({QStringLiteral("build_id"), QStringLiteral("BUILD_ID")});
+        const QString accentColor = first({QStringLiteral("accent_color"), QStringLiteral("ACCENT_COLOR")});
+        const QString homeUrl = first({QStringLiteral("home_url"), QStringLiteral("HOME_URL")});
+        const QString documentationUrl = first({QStringLiteral("documentation_url"), QStringLiteral("DOCUMENTATION_URL")});
+        const QString downloadUrl = first({QStringLiteral("download_url"), QStringLiteral("DOWNLOAD_URL")});
+        const QString supportUrl = first({QStringLiteral("support_url"), QStringLiteral("SUPPORT_URL")});
+        const QString bugReportUrl = first({QStringLiteral("bug_report_url"), QStringLiteral("BUG_REPORT_URL")});
+
+        if (!name.isEmpty()) {
+            info.name = name;
+        }
+        if (!prettyName.isEmpty()) {
+            info.prettyName = prettyName;
+        }
+        if (!layer.isEmpty()) {
+            info.layer = layer;
+        }
+        if (!layerName.isEmpty()) {
+            info.layerName = layerName;
+        }
+        if (!brandLine.isEmpty()) {
+            info.brandLine = brandLine;
+        }
+        if (!channel.isEmpty()) {
+            info.channel = channel;
+        }
+        if (!buildId.isEmpty()) {
+            info.buildId = buildId;
+        }
+        if (!accentColor.isEmpty()) {
+            info.accentColor = accentColor;
+        }
+        if (!homeUrl.isEmpty()) {
+            info.homeUrl = homeUrl;
+        }
+        if (!documentationUrl.isEmpty()) {
+            info.documentationUrl = documentationUrl;
+        }
+        if (!downloadUrl.isEmpty()) {
+            info.downloadUrl = downloadUrl;
+        }
+        if (!supportUrl.isEmpty()) {
+            info.supportUrl = supportUrl;
+        }
+        if (!bugReportUrl.isEmpty()) {
+            info.bugReportUrl = bugReportUrl;
+        }
+    };
+
+    QFile brandingFile(QStringLiteral("/usr/lib/keskos/branding.json"));
+    if (brandingFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        const QJsonDocument document = QJsonDocument::fromJson(brandingFile.readAll());
+        if (document.isObject()) {
+            QMap<QString, QString> jsonValues;
+            const QJsonObject object = document.object();
+            for (auto it = object.begin(); it != object.end(); ++it) {
+                if (it.value().isString()) {
+                    jsonValues.insert(it.key(), it.value().toString().trimmed());
+                }
+            }
+            applyMap(jsonValues);
+        }
+    }
+
+    applyMap(readKeyValueFile(QStringLiteral("/etc/keskos-release")));
+
+    if (info.layerName.isEmpty() && !info.layer.isEmpty()) {
+        info.layerName = QStringLiteral("Layer %1").arg(info.layer);
+    }
+    if (info.brandLine.isEmpty()) {
+        info.brandLine = !info.prettyName.isEmpty() ? info.prettyName : info.name;
+    }
+    if (info.prettyName.isEmpty()) {
+        info.prettyName = !info.brandLine.isEmpty() ? info.brandLine : info.name;
+    }
+
+    return info;
 }
 
 KeskModuleBase::CommandResult KeskModuleBase::runCommand(const QString &program, const QStringList &arguments, int timeoutMs) const

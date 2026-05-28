@@ -14,6 +14,22 @@ class KeskModuleBase : public KQuickConfigModule
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
 
 public:
+    struct BrandingInfo {
+        QString name = QStringLiteral("KeskOS");
+        QString prettyName = QStringLiteral("KeskOS");
+        QString layer;
+        QString layerName;
+        QString brandLine = QStringLiteral("KeskOS");
+        QString channel = QStringLiteral("stable");
+        QString buildId = QStringLiteral("dev");
+        QString accentColor = QStringLiteral("#ce6a35");
+        QString homeUrl = QStringLiteral("https://keskos.org");
+        QString documentationUrl = QStringLiteral("https://docs.keskos.org");
+        QString downloadUrl = QStringLiteral("https://downloads.keskos.org");
+        QString supportUrl = QStringLiteral("https://docs.keskos.org");
+        QString bugReportUrl = QStringLiteral("https://github.com/KeskOS");
+    };
+
     struct CommandResult {
         bool started = false;
         bool finished = false;
@@ -43,6 +59,7 @@ protected:
     static bool commandExists(const QString &command);
     static QString readIniValue(const QStringList &paths, const QString &group, const QString &key);
     static QMap<QString, QString> readKeyValueFile(const QString &path);
+    static BrandingInfo readBranding();
 
     CommandResult runCommand(const QString &program, const QStringList &arguments = {}, int timeoutMs = 30000) const;
     bool openExternalUrl(const QString &url, const QString &failureMessage);

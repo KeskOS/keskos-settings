@@ -16,7 +16,7 @@ KCMUtils.ScrollViewKCM {
 
         QQC2.Label {
             Layout.fillWidth: true
-            text: qsTr("KeskOS uses the real KDE System Settings shell and adds a small set of project-owned pages for docs, theming, and desktop-specific controls.")
+            text: qsTr("%1 uses the real KDE System Settings shell and adds a small set of project-owned pages for docs, theming, and desktop-specific controls.").arg(kcm.brandLine)
             wrapMode: Text.Wrap
         }
 
@@ -55,7 +55,7 @@ KCMUtils.ScrollViewKCM {
 
                 QQC2.Label {
                     Layout.fillWidth: true
-                    text: qsTr("Official KeskOS links")
+                    text: qsTr("Official links for %1").arg(kcm.brandLine)
                     font.bold: true
                 }
 
@@ -72,7 +72,7 @@ KCMUtils.ScrollViewKCM {
 
                     QQC2.Label {
                         Layout.fillWidth: true
-                        text: "https://keskos.org"
+                        text: kcm.homeUrl
                         wrapMode: Text.WrapAnywhere
                     }
 
@@ -83,7 +83,7 @@ KCMUtils.ScrollViewKCM {
 
                     QQC2.Label {
                         Layout.fillWidth: true
-                        text: "https://docs.keskos.org"
+                        text: kcm.documentationUrl
                         wrapMode: Text.WrapAnywhere
                     }
 
@@ -94,7 +94,7 @@ KCMUtils.ScrollViewKCM {
 
                     QQC2.Label {
                         Layout.fillWidth: true
-                        text: "https://github.com/memegeko/keskos"
+                        text: kcm.bugReportUrl
                         wrapMode: Text.WrapAnywhere
                     }
                 }
