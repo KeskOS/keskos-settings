@@ -1,6 +1,6 @@
 pkgname=keskos-settings
 pkgver=0.1.0
-pkgrel=2
+pkgrel=3
 pkgdesc="KeskOS System Settings modules, launchers, and privileged settings helper"
 arch=(x86_64)
 url="https://github.com/memegeko/keskos"
@@ -48,7 +48,6 @@ package() {
   install -D -m 755 "${srcroot}/airootfs/usr/local/bin/keskos-about" "${pkgdir}/usr/local/bin/keskos-about"
   install -D -m 644 "${srcroot}/airootfs/usr/share/polkit-1/actions/org.keskos.settings.policy" "${pkgdir}/usr/share/polkit-1/actions/org.keskos.settings.policy"
   install -D -m 644 "${srcroot}/desktop/kesk-settings.desktop" "${pkgdir}/usr/share/applications/kesk-settings.desktop"
-  install -D -m 644 "${srcroot}/desktop/systemsettings.desktop" "${pkgdir}/usr/share/applications/systemsettings.desktop"
   install -D -m 644 "${srcroot}/desktop/keskos-about.desktop" "${pkgdir}/usr/share/applications/keskos-about.desktop"
   install -D -m 644 "${srcroot}/configs/about/AboutKeskOS.qml" "${pkgdir}/usr/share/keskos/about/AboutKeskOS.qml"
 
